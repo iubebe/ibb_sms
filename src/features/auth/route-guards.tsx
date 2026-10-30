@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { ApiError } from '@/api/client'
-import { useLogout, useMe } from '@/api/hooks'
+import { useBranch, useLogout, useMe } from '@/api/hooks'
 import type { UserRole } from '@/api/types'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -51,6 +51,8 @@ export function ProtectedRoute() {
   const location = useLocation()
   const { mutate: logout } = useLogout()
   const ready = gate.status === 'user' && !gate.user.mustChangePassword
+  const isAdmin = gate.status === 'user' && gate.user.role === 'admin'
+  const branch = useBranch()
   useRealtimeConnection(ready)
 
   if (gate.status === 'loading' || gate.status === 'error') return <GateFallback gate={gate} />
@@ -59,6 +61,10 @@ export function ProtectedRoute() {
     return <Navigate to="/login" replace state={state} />
   }
   if (gate.user.mustChangePassword) return <Navigate to="/change-password" replace />
+
+  // Only the admin can set the shop up; a failed branch fetch must not lock the admin out.
+  if (isAdmin && branch.isPending) return <GateFallback gate={gate} />
+  if (isAdmin && branch.data && !branch.data.setupCompleted) return <Navigate to="/setup" replace />
 
   return <AppShell userName={gate.user.name} role={gate.user.role} onLogout={() => logout()} />
 }
@@ -83,6 +89,20 @@ export function GuestOnlyRoute() {
     const from = (location.state as LoginRedirectState | null)?.from
     return <Navigate to={gate.user.mustChangePassword ? '/change-password' : (from ?? '/')} replace />
   }
+  return <Outlet />
+}
+
+/** First-setup page: admin only, and only until the shop is set up. */
+export function SetupRoute() {
+  const gate = useGate()
+  const branch = useBranch()
+
+  if (gate.status === 'loading' || gate.status === 'error') return <GateFallback gate={gate} />
+  if (gate.status === 'anonymous') return <Navigate to="/login" replace />
+  if (gate.user.mustChangePassword) return <Navigate to="/change-password" replace />
+  if (gate.user.role !== 'admin') return <Navigate to="/" replace />
+  if (branch.isPending) return <GateFallback gate={gate} />
+  if (branch.data?.setupCompleted) return <Navigate to="/" replace />
   return <Outlet />
 }
 

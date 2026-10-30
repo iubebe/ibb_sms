@@ -21,6 +21,7 @@ export const API_ROUTES = {
     image: (id: string) => `/products/${encodeURIComponent(id)}/image`,
   },
   branch: '/branch',
+  branchSetup: '/branch/setup',
   customers: {
     list: '/customers',
     lookup: '/customers/lookup',

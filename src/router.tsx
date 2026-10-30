@@ -6,6 +6,7 @@ import {
   PasswordChangeRoute,
   ProtectedRoute,
   RoleRoute,
+  SetupRoute,
 } from '@/features/auth/route-guards'
 import { CheckInPage } from '@/features/check-in/check-in-page'
 import { CustomersPage } from '@/features/customers/customers-page'
@@ -20,6 +21,7 @@ import { OrdersPage } from '@/features/orders/orders-page'
 import { WifiPage } from '@/features/wifi/wifi-page'
 import { PaymentQrPage } from '@/features/payment-qr/payment-qr-page'
 import { ProductsPage } from '@/features/products/products-page'
+import { SetupPage } from '@/features/setup/setup-page'
 import { ShopPage } from '@/features/shop/shop-page'
 import { WriteOffsPage } from '@/features/stock/write-offs-page'
 import { StockPage } from '@/features/stock/stock-page'
@@ -35,6 +37,10 @@ export const router = createBrowserRouter([
   {
     element: <PasswordChangeRoute />,
     children: [{ path: '/change-password', element: <ChangePasswordPage /> }],
+  },
+  {
+    element: <SetupRoute />,
+    children: [{ path: '/setup', element: <SetupPage /> }],
   },
   {
     element: <ProtectedRoute />,

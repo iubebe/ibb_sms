@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiClient } from '@/api/client'
 import { queryKeys } from '@/api/query-keys'
 import { API_ROUTES } from '@/api/routes'
-import type { Branch, BranchInput } from '@/api/types'
+import type { Branch, BranchInput, BranchSetupInput } from '@/api/types'
 
 export async function getBranch() {
   const { data } = await apiClient.get<Branch>(API_ROUTES.branch)
@@ -35,6 +35,19 @@ export function useUpdateBranch() {
     onSuccess: (branch) => {
       queryClient.setQueryData(queryKeys.branch, branch)
       // Refresh the tab title and login page name.
+      void queryClient.invalidateQueries({ queryKey: queryKeys.publicBranch })
+    },
+  })
+}
+
+/** First setup: shop type + name. Marks the shop ready, so the guest app leaves "coming soon". */
+export function useSetupBranch() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (input: BranchSetupInput) =>
+      (await apiClient.post<Branch>(API_ROUTES.branchSetup, input)).data,
+    onSuccess: (branch) => {
+      queryClient.setQueryData(queryKeys.branch, branch)
       void queryClient.invalidateQueries({ queryKey: queryKeys.publicBranch })
     },
   })
