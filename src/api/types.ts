@@ -711,16 +711,8 @@ export interface Branch {
   /** The shop name shown in the app and on receipts. */
   name: string
   address: string | null
-  /** Null until the admin runs the first setup. */
-  shopType: ShopType | null
-  setupCompleted: boolean
-}
-
-/** Decides the layout of the guest app. Mirrors `ShopType` in the backend. */
-export type ShopType = 'food' | 'flower'
-
-export interface BranchSetupInput extends BranchInput {
-  shopType: ShopType
+  /** Guest layout of this deployment (`SHOP_TYPE` in the backend config); null = not configured. */
+  shopType: string | null
 }
 
 export interface BranchInput {
