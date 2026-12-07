@@ -49,12 +49,38 @@ export interface StaffOrder {
   customerAddress: string | null
   /** ISO timestamp; online orders only. */
   deliveryAt: string | null
-  /** VND */
+  /** VND payable; the item subtotal is `total + discountAmount`. */
   total: number
+  voucherCode: string | null
+  discountAmount: number
   /** ISO timestamp */
   createdAt: string
   confirmedAt: string | null
   items: StaffOrderItem[]
+}
+
+export type VoucherDiscountType = 'percent' | 'fixed'
+
+export interface VoucherInput {
+  code: string
+  name: string
+  discountType: VoucherDiscountType
+  /** Percent (1-100) or VND. */
+  discountValue: number
+  /** Percent vouchers only; null = no cap. */
+  maxDiscount: number | null
+  minOrderAmount: number
+  /** ISO timestamps; null = open-ended. */
+  startsAt: string | null
+  endsAt: string | null
+  /** null = unlimited. */
+  usageLimit: number | null
+}
+
+export interface Voucher extends VoucherInput {
+  id: string
+  usedCount: number
+  isActive: boolean
 }
 
 export interface CreateOrderItemInput {

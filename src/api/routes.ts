@@ -97,6 +97,7 @@ export const API_ROUTES = {
     served: (orderId: string, itemId: string) =>
       `/orders/${encodeURIComponent(orderId)}/items/${encodeURIComponent(itemId)}/served`,
     paymentQrCodes: '/orders/payment-qr-codes',
+    voucher: (orderId: string) => `/orders/${encodeURIComponent(orderId)}/voucher`,
     paymentQrs: (orderId: string) => `/orders/${encodeURIComponent(orderId)}/payment-qrs`,
   },
   staffSchedules: {
@@ -128,6 +129,11 @@ export const API_ROUTES = {
     credentials: (id: string) => `/wifi/${encodeURIComponent(id)}/credentials`,
     image: (id: string) => `/wifi/${encodeURIComponent(id)}/image`,
     remove: (id: string) => `/wifi/${encodeURIComponent(id)}`,
+  },
+  vouchers: {
+    list: '/vouchers',
+    available: '/vouchers/available',
+    detail: (id: string) => `/vouchers/${encodeURIComponent(id)}`,
   },
   paymentQrCodes: {
     list: '/payment-qr-codes',

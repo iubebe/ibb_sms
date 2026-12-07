@@ -89,6 +89,13 @@ export function OrderCard({ order, canManage, canCheckout, onCancel, onCheckout,
         </Button>
       )}
 
+      {order.voucherCode && (
+        <div className="flex justify-between gap-2 border-t pt-3 text-sm text-muted-foreground">
+          <span className="min-w-0 truncate">Voucher {order.voucherCode}</span>
+          <span className="tabular-nums">-{formatPrice(order.discountAmount)}</span>
+        </div>
+      )}
+
       <div className="flex items-baseline justify-between border-t pt-3">
         <span className="text-sm text-muted-foreground">
           {isConfirmed && unserved > 0 ? `Còn ${unserved} phần chưa ra` : 'Tổng cộng'}

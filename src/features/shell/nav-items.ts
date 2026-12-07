@@ -9,6 +9,7 @@ import {
   Package,
   Contact,
   Store,
+  TicketPercent,
   QrCode,
   Trash2,
   Users,
@@ -82,6 +83,12 @@ export const NAV_ITEMS: NavItem[] = [
     to: "/customers",
     label: "Khách hàng",
     icon: Contact,
+    roles: ["admin"],
+  },
+  {
+    to: "/vouchers",
+    label: "Voucher",
+    icon: TicketPercent,
     roles: ["admin"],
   },
   {
