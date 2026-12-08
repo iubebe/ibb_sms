@@ -28,6 +28,10 @@ export const queryKeys = {
   wifi: {
     all: ['wifi'] as const,
   },
+  vouchers: {
+    all: ['vouchers'] as const,
+    available: ['vouchers', 'available'] as const,
+  },
   finance: {
     all: ['finance'] as const,
     summary: (from: string, to: string) => ['finance', 'summary', from, to] as const,
