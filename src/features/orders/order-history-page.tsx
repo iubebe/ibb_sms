@@ -339,6 +339,12 @@ function HistoryCard({
           </li>
         ))}
       </ul>
+      {order.voucherCode && (
+        <div className="flex justify-between gap-2 border-t pt-2 text-sm text-muted-foreground">
+          <span className="min-w-0 truncate">Voucher {order.voucherCode}</span>
+          <span className="tabular-nums">-{formatPrice(order.discountAmount)}</span>
+        </div>
+      )}
       <div className="flex items-baseline justify-between border-t pt-2">
         <span className="text-sm text-muted-foreground">Tổng cộng</span>
         <span className="font-semibold tabular-nums">

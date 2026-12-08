@@ -1,7 +1,7 @@
 import { ZoomableQrCode, ZoomableQrImage } from '@/components/zoomable-qr-image'
 import { Banknote, CheckCircle2, Eye, Loader2, Printer, QrCode, TriangleAlert } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { useOrderPaymentQrs, usePayOrder } from '@/api/hooks'
+import { useMe, useOrderPaymentQrs, usePayOrder, useSetOrderVoucher } from '@/api/hooks'
 import { paymentQrImageUrl } from '@/api/hooks/use-payment-qr-codes'
 import type { PaymentMethod, StaffOrder } from '@/api/types'
 import { Button } from '@/components/ui/button'
@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { formatPrice } from '@/lib/format-price'
 import { ReceiptDialog, type ReceiptPayment } from './receipt'
+import { VoucherPicker } from './voucher-picker'
 
 const BILLS = [50_000, 100_000, 200_000, 500_000]
 
@@ -31,8 +32,13 @@ export function CheckoutSheet({ order, onClose }: CheckoutSheetProps) {
   )
 }
 
-function CheckoutForm({ order, onDone }: { order: StaffOrder; onDone: () => void }) {
+function CheckoutForm({ order: initialOrder, onDone }: { order: StaffOrder; onDone: () => void }) {
+  // Local copy: applying a voucher changes the total while the sheet is open.
+  const [order, setOrder] = useState(initialOrder)
   const pay = usePayOrder()
+  const voucher = useSetOrderVoucher()
+  const { data: me } = useMe()
+  const canUseVoucher = me?.role === 'admin' || me?.role === 'staff'
   const { data: qrCodes } = useOrderPaymentQrs(order.id, order.total)
   const [method, setMethod] = useState<PaymentMethod>('cash')
   const [received, setReceived] = useState('')
@@ -51,7 +57,7 @@ function CheckoutForm({ order, onDone }: { order: StaffOrder; onDone: () => void
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    if (!valid) return
+    if (!valid || voucher.isPending) return
     const paymentMethod: PaymentMethod = isCash ? 'cash' : 'qr_manual'
     setIsPending(true)
     pay.mutate(
@@ -98,7 +104,25 @@ function CheckoutForm({ order, onDone }: { order: StaffOrder; onDone: () => void
         <SheetDescription>{order.items.length} món cần thanh toán</SheetDescription>
       </SheetHeader>
 
-      <p className="text-3xl font-semibold tabular-nums">{formatPrice(order.total)}</p>
+      <div>
+        <p className="text-3xl font-semibold tabular-nums">{formatPrice(order.total)}</p>
+        {order.discountAmount > 0 && (
+          <p className="text-sm text-muted-foreground tabular-nums">
+            <s>{formatPrice(order.total + order.discountAmount)}</s> · giảm {formatPrice(order.discountAmount)}
+          </p>
+        )}
+      </div>
+
+      <VoucherPicker
+        order={order}
+        editable={canUseVoucher}
+        pending={voucher.isPending}
+        error={voucher.error?.message}
+        onChange={(code) => {
+          pay.reset()
+          voucher.mutate({ orderId: order.id, code }, { onSuccess: setOrder })
+        }}
+      />
 
       {unserved > 0 && (
         <p className="flex items-start gap-2 rounded-lg border p-3 text-sm">
@@ -204,7 +228,7 @@ function CheckoutForm({ order, onDone }: { order: StaffOrder; onDone: () => void
         </p>
       )}
 
-      <Button type="submit" className="min-h-12 w-full text-base" disabled={!valid || pay.isPending || isPending}>
+      <Button type="submit" className="min-h-12 w-full text-base" disabled={!valid || pay.isPending || isPending || voucher.isPending}>
         {(pay.isPending || isPending) && <Loader2 className="animate-spin" />}
         {isCash ? 'Xác nhận thanh toán tiền mặt' : 'Khách đã thanh toán'}
       </Button>

@@ -17,6 +17,7 @@ import { FinancePage } from '@/features/finance/finance-page'
 import { ImportDraftsPage } from '@/features/stock/import-drafts-page'
 import { OrderHistoryPage } from '@/features/orders/order-history-page'
 import { OrdersPage } from '@/features/orders/orders-page'
+import { VouchersPage } from '@/features/vouchers/vouchers-page'
 import { WifiPage } from '@/features/wifi/wifi-page'
 import { PaymentQrPage } from '@/features/payment-qr/payment-qr-page'
 import { ProductsPage } from '@/features/products/products-page'
@@ -55,6 +56,7 @@ export const router = createBrowserRouter([
           { path: 'orders/backdated', element: <BackdatedOrdersPage /> },
           { path: 'payment-qr', element: <PaymentQrPage /> },
           { path: 'wifi', element: <WifiPage /> },
+          { path: 'vouchers', element: <VouchersPage /> },
           { path: 'staff', element: <StaffPage /> },
           { path: 'stock', element: <StockPage /> },
           { path: 'finance', element: <FinancePage /> },

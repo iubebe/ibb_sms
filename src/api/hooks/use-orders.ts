@@ -107,6 +107,15 @@ export function useOrderHistory(from: string, to: string) {
   })
 }
 
+/** Applies `code` to an open order, or removes its voucher when `code` is null. */
+export async function setOrderVoucher(orderId: string, code: string | null) {
+  const url = API_ROUTES.orders.voucher(orderId)
+  const { data } = code
+    ? await apiClient.put<StaffOrder>(url, { code })
+    : await apiClient.delete<StaffOrder>(url)
+  return data
+}
+
 /** A status change also moves the dashboard counters and revenue. */
 function useRefreshAfterOrderChange() {
   const queryClient = useQueryClient()
@@ -150,6 +159,14 @@ export function usePayOrder() {
   const refresh = useRefreshAfterOrderChange()
   return useMutation({
     mutationFn: (v: { orderId: string; paymentMethod: PaymentMethod }) => payOrder(v.orderId, v.paymentMethod),
+    onSettled: refresh,
+  })
+}
+
+export function useSetOrderVoucher() {
+  const refresh = useRefreshAfterOrderChange()
+  return useMutation({
+    mutationFn: (v: { orderId: string; code: string | null }) => setOrderVoucher(v.orderId, v.code),
     onSettled: refresh,
   })
 }

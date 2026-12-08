@@ -101,6 +101,18 @@ export function Receipt({ order, payment }: { order: StaffOrder; payment?: Recei
       </table>
 
       <div className="mt-2 border-b border-black pb-0.5">
+        {order.discountAmount > 0 && (
+          <>
+            <div className="flex justify-between gap-2">
+              <span>Tạm tính</span>
+              <span>{money(order.total + order.discountAmount)}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="min-w-0 wrap-break-word">Voucher {order.voucherCode}</span>
+              <span className="shrink-0">-{money(order.discountAmount)}</span>
+            </div>
+          </>
+        )}
         <div className="flex items-baseline justify-between gap-2">
           <span className="text-sm font-bold">Tổng thanh toán</span>
           <span className="text-base font-bold">{money(order.total)}</span>
