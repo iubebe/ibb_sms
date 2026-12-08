@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.12.0](https://github.com/iubebe/ibb_sms/compare/ibb_sms-v1.11.0...ibb_sms-v1.12.0) (2026-12-08)
+
+
+### Features
+
+* shop type ([eb5cd0b](https://github.com/iubebe/ibb_sms/commit/eb5cd0b4c64737531c2f4e9c9bf6a12e7bfd4d24))
+* voucher features ([21a2558](https://github.com/iubebe/ibb_sms/commit/21a2558fdd204344ecf9eab94f1cdf40ab5fcded))
+
+
+### Bug Fixes
+
+* adjust shop type ([896cd29](https://github.com/iubebe/ibb_sms/commit/896cd2918dc048d475dfd66e644512c13e5ce7bf))
+
 ## [1.11.0](https://github.com/iubebe/ibb_sms/compare/ibb_sms-v1.10.0...ibb_sms-v1.11.0) (2026-10-24)
 
 
